@@ -1,0 +1,16 @@
+### GET request to example server
+GET https://examples.http-client.intellij.net/get
+    ?generated-in=IntelliJ IDEA
+
+###
+
+POST http://localhost:8080/api/items
+Content-Type: application/json
+
+{
+  "name": "Scientific Calculator",
+  "description": "Casio calculator for engineering students",
+  "category": "Electronics",
+  "condition": "Good",
+  "price": 100
+}
