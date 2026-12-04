@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import java.util.List;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/items")
@@ -21,7 +22,7 @@ public class ItemController {
     }
 
     @PostMapping
-    public Item addItem(@RequestBody Item item) {
+    public Item addItem(@Valid @RequestBody Item item) {
         return itemRepository.save(item);
     }
 }

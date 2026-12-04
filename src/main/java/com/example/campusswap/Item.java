@@ -3,16 +3,23 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.PositiveOrZero;
 
 @Entity
 public class Item {
     @Id
     @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
+    @NotBlank
     private String name;
+    @NotBlank
     private String description;
+    @NotBlank
     private String category;
+    @NotBlank
     private String condition;
+    @PositiveOrZero
     private double price;
     public Item(String name, String description, double price,
                 String category, String condition) {
@@ -71,4 +78,5 @@ public class Item {
     public void setPrice(double price){
         this.price=price;
     }
+
 }
