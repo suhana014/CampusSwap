@@ -108,6 +108,9 @@
     font-size: 16px;
 }
 
+        html {
+    scroll-behavior: smooth;
+}
     </style>
 </head>
 <body>
@@ -117,13 +120,13 @@
     <h2>CampusSwap</h2>
 
     <div>
-        <a href="#">Home</a>
+        <a href="#home">Home</a>
         <a href="#items">Browse Items</a>
-        <a href="#">Add Item</a>
+        <a href="#add-item">Add Item</a>
     </div>
 </nav>
 
-<section class="hero">
+<section class="hero" id="home">
     <h1>Your Campus. Your Community. Your Swap.</h1>
 
     <p>Borrow, rent or exchange items with students on your campus.</p>
@@ -164,7 +167,27 @@
     </form>
 </section>
 
+<section id="items">
+    <h2>Explore Campus Items</h2>
+    <p>Discover items shared by your fellow students.</p>
 
+    <input
+            type="text"
+            id="searchInput"
+            onkeydown="if(event.key === 'Enter') searchItems()"
+            placeholder="Search for an item..."
+    >
+
+    <button onclick="searchItems()">Search</button>
+    <select id="categoryFilter" onchange="filterByCategory()">
+        <option value="">All Categories</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Books">Books</option>
+        <option value="Stationery">Stationery</option>
+        <option value="Other">Other</option>
+    </select>
+    <div id="itemList"></div>
+</section>
 
 <script>
     let message = "Welcome to CampusSwap!";
@@ -197,7 +220,59 @@ async function loadItems() {
 
 loadItems();
 
+async function searchItems() {
+    const name = document.getElementById("searchInput").value.trim();
 
+    const response = await fetch(`/api/items/search?name=${encodeURIComponent(name)}`);
+    const items = await response.json();
+
+    const itemList = document.getElementById("itemList");
+    itemList.innerHTML = "";
+
+    items.forEach(function(item) {
+        const itemCard = document.createElement("div");
+
+        itemCard.innerHTML = `
+            <h3>${item.name}</h3>
+            <p>${item.description}</p>
+            <p>Category: ${item.category}</p>
+            <p>Condition: ${item.condition}</p>
+            <p>Price: ₹${item.price}</p>
+        `;
+
+        itemList.appendChild(itemCard);
+    });
+}
+
+async function filterByCategory() {
+    const category = document.getElementById("categoryFilter").value;
+
+    const itemList = document.getElementById("itemList");
+    itemList.innerHTML = "";
+
+    let url = "/api/items";
+
+    if (category !== "") {
+        url = `/api/items/category/${encodeURIComponent(category)}`;
+    }
+
+    const response = await fetch(url);
+    const items = await response.json();
+
+    items.forEach(function(item) {
+        const itemCard = document.createElement("div");
+
+        itemCard.innerHTML = `
+            <h3>${item.name}</h3>
+            <p>${item.description}</p>
+            <p>Category: ${item.category}</p>
+            <p>Condition: ${item.condition}</p>
+            <p>Price: ₹${item.price}</p>
+        `;
+
+        itemList.appendChild(itemCard);
+    });
+}
 const form = document.getElementById("addItemForm");
 
 form.addEventListener("submit", async function(event) {
