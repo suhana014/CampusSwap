@@ -1,336 +1,400 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>CampusSwap</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f6fb;
-            text-align: center;
-            padding: 60px;
-        }
+        :root{--ink:#1d1b4b;--brand:#4f46e5;--sun:#ffd84d;--coral:#ff8a80;--mint:#8ee6bf;--sky:#a9d8ff;--bg:#f5f5ff}
+        *{box-sizing:border-box}
+        html{scroll-behavior:smooth;scroll-padding-top:80px}
+        body{margin:0;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--ink)}
+        h1,h2,h3{font-family:'Bricolage Grotesque',sans-serif;margin:0 0 10px}
+        h1{font-size:clamp(40px,7vw,76px);line-height:1}
+        h2{font-size:34px}
+        nav{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 5vw;background:#fff;border-bottom:3px solid var(--ink)}
+        nav b{font:800 24px 'Bricolage Grotesque',sans-serif}
+        nav a{color:var(--ink);text-decoration:none;font-weight:700;margin-left:16px}
+        section{padding:56px 5vw;max-width:1200px;margin:auto}
+        .hero{text-align:center}
+        .hero p{font-size:19px}
+        .btn{font:700 16px 'DM Sans',sans-serif;background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:11px 20px;margin:6px;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+        .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+        .btn:active{transform:translate(4px,4px);box-shadow:none}
+        .btn:disabled{opacity:.6;cursor:wait}
+        a.btn{display:inline-block;text-decoration:none}
+        .primary{background:var(--brand);color:#fff}
+        input,select,textarea{font:16px 'DM Sans',sans-serif;padding:12px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);width:100%}
+        :focus-visible{outline:4px solid var(--sun);outline-offset:2px}
+        .tools{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+        .tools input{flex:2 1 240px;width:auto}
+        .tools select{flex:1 1 150px;width:auto}
+        .chips button{font:700 14px 'DM Sans',sans-serif;border:2px solid var(--ink);border-radius:30px;background:#fff;color:var(--ink);padding:8px 16px;margin:0 6px 8px 0;cursor:pointer}
+        .chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+        #itemList{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:30px;margin-top:28px}
+        .card{position:relative;padding:26px 20px 20px;border:2px solid var(--ink);border-radius:6px;box-shadow:6px 6px 0 rgba(29,27,75,.2);background:var(--sky);transform:rotate(-1deg);transition:transform .2s;overflow-wrap:anywhere}
+        .card:nth-child(even){transform:rotate(1.2deg)}
+        .card:hover,.card:focus-within{transform:rotate(0) scale(1.03)}
+        .card::before{content:"";position:absolute;top:-12px;left:50%;width:80px;height:24px;margin-left:-40px;background:rgba(255,255,255,.75);border:1px solid #0002;transform:rotate(-3deg)}
+        .SELL{background:var(--mint)}.BUY{background:var(--sun)}.BORROW{background:var(--sky)}.EXCHANGE{background:var(--coral)}
+        .icon{font-size:52px}
+        .heart{position:absolute;top:14px;right:12px;font-size:26px;background:none;border:0;cursor:pointer;color:var(--ink)}
+        .tag{display:inline-block;background:#fff;border-radius:20px;padding:4px 12px;font-weight:700;font-size:13px}
+        .price{font:800 28px 'Bricolage Grotesque',sans-serif}
+        .empty{grid-column:1/-1;text-align:center;padding:30px;font-size:18px}
+        .listing{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px;align-items:start}
+        form{display:grid;gap:12px}
+        label{font-weight:700;display:grid;gap:5px}
+        #preview{position:sticky;top:100px}
+        dialog{border:3px solid var(--ink);border-radius:16px;padding:24px;width:min(92vw,380px);color:var(--ink)}
+        dialog::backdrop{background:rgba(29,27,75,.6)}
+        #toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,200%);visibility:hidden;background:var(--ink);color:#fff;padding:14px 22px;border-radius:12px;font-weight:700;z-index:20;transition:.3s;width:max-content;max-width:90vw}
+        #toast.show{transform:translate(-50%,0);visibility:visible}
+        .confetti{position:fixed;top:-20px;pointer-events:none;font-size:24px;z-index:30;animation:fall 2s ease-in forwards}
+        @keyframes fall{to{transform:translateY(105vh) rotate(540deg)}}
+        @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}.confetti{display:none}}
 
-        h1 {
-            color: #4f46e5;
-            font-size: 42px;
-        }
-
-        h2 {
-            color: #222;
-        }
-
-        p {
-            color: #666;
-            font-size: 18px;
-        }
-
-        button {
-            background-color: #4f46e5;
-            color: white;
-            border: none;
-            padding: 12px 24px;
-            margin: 10px;
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        button:hover {
-    background-color: #3730a3;
-}
-
-.navbar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 30px;
-    background-color: white;
-}
-
-.navbar h2 {
-    color: #4f46e5;
-}
-
-.navbar a {
-    text-decoration: none;
-    color: #333;
-    margin-left: 20px;
-}
-
-.hero {
-    padding: 80px 20px;
-}
-
-#items {
-    padding: 40px;
-    background-color: white;
-}
-
-
-#add-item {
-    padding: 50px 20px;
-    max-width: 600px;
-    margin: auto;
-}
-
-#add-item form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    text-align: left;
-}
-
-#add-item input,
-#add-item textarea,
-#add-item select {
-    padding: 12px;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    font-size: 15px;
-    font-family: Arial, sans-serif;
-}
-
-#add-item textarea {
-    min-height: 90px;
-    resize: vertical;
-}
-
-#add-item label {
-    font-weight: bold;
-    color: #333;
-}
-
-#add-item button {
-    margin: 10px 0;
-    font-size: 16px;
-}
-
-        html {
-    scroll-behavior: smooth;
-}
-     #itemList {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 20px;
-    margin-top: 30px;
-}
-
-.item-card {
-    background-color: white;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-    text-align: left;
-}
-
-.item-card h3 {
-    color: #4f46e5;
-    margin-top: 0;
-}
-
-.item-card p {
-    font-size: 15px;
-}
+        body{background:linear-gradient(120deg,#ff9ad5,#ffd36e,#7ef0c1,#7cc8ff,#c29bff,#ff9ad5);background-size:400% 400%;animation:flow 18s ease infinite}
+        @keyframes flow{50%{background-position:100% 50%}}
+        nav{background:linear-gradient(90deg,#4f46e5,#c026d3,#f43f5e)}
+        nav b,nav a{color:#fff}
+        section:not(.hero){background:rgba(255,255,255,.82);border:3px solid var(--ink);border-radius:28px;box-shadow:10px 10px 0 var(--ink);margin:0 auto 50px;width:92%}
+        .hero{padding-top:90px;padding-bottom:90px}
+        h1{background:linear-gradient(90deg,#4f46e5,#d6009a,#e11d48,#4f46e5);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:flow 5s linear infinite;filter:drop-shadow(3px 3px 0 #fff)}
+        h2{color:#6d28d9}
+        .primary{background:linear-gradient(90deg,#4f46e5,#c026d3,#e11d48);background-size:200%;animation:flow 4s infinite}
+        .SELL{background:linear-gradient(145deg,#b6ffd9,#4fe0c0)}
+        .BUY{background:linear-gradient(145deg,#fff6a8,#ffc13d)}
+        .BORROW{background:linear-gradient(145deg,#c7ecff,#84a9ff)}
+        .EXCHANGE{background:linear-gradient(145deg,#ffd0e8,#ff85a8)}
+        .card:hover{box-shadow:0 0 0 4px #fff,0 0 35px 8px #c026d3}
+        .card:hover .icon{animation:wiggle .5s infinite}
+        .icon{display:inline-block}
+        @keyframes wiggle{25%{transform:rotate(-15deg) scale(1.2)}75%{transform:rotate(15deg) scale(1.2)}}
+        .chips button{transition:transform .15s}
+        .chips button:hover{transform:scale(1.12) rotate(-3deg);background:var(--sun);color:var(--ink)}
+        .float{position:fixed;bottom:-60px;z-index:-1;pointer-events:none;animation:rise linear infinite}
+        @keyframes rise{to{transform:translateY(-115vh) rotate(360deg)}}
+        .spark{position:fixed;pointer-events:none;z-index:40;animation:pop .7s ease-out forwards}
+        @keyframes pop{to{transform:translate(var(--x),var(--y)) scale(0);opacity:0}}
+        @media(prefers-reduced-motion:reduce){*{animation:none!important}.float,.spark{display:none}}
     </style>
 </head>
 <body>
-
-
-<nav class="navbar">
-    <h2>CampusSwap</h2>
-
-    <div>
-        <a href="#home">Home</a>
-        <a href="#items">Browse Items</a>
-        <a href="#add-item">Add Item</a>
-    </div>
+<nav>
+    <b>🔁 CampusSwap</b>
+    <div><a href="#home">Home</a><a href="#items">Browse items</a><a href="#add-item">Add item</a></div>
 </nav>
 
 <section class="hero" id="home">
-    <h1>Your Campus. Your Community. Your Swap.</h1>
-
-    <p>Borrow, rent or exchange items with students on your campus.</p>
-
-    <button onclick="showMessage()">Browse Items</button>
-    <button>Add an Item</button>
-</section>
-
-
-<section id="add-item">
-    <h2>Share an Item</h2>
-    <p>List something that other students might need.</p>
-
-    <form id="addItemForm">
-
-        <label>Item Name</label>
-        <input type="text" id="name" placeholder="e.g. Scientific Calculator" required>
-
-        <label>Description</label>
-        <textarea id="description" placeholder="Describe your item" required></textarea>
-
-        <label>Category</label>
-        <input type="text" id="category" placeholder="e.g. Electronics" required>
-
-        <label>Condition</label>
-        <select id="condition" required>
-            <option value="">Select condition</option>
-            <option value="New">New</option>
-            <option value="Good">Good</option>
-            <option value="Used">Used</option>
-        </select>
-
-        <label>Price (₹)</label>
-        <input type="number" id="price" min="0" step="any" placeholder="Enter 0 if free" required>
-
-        <button type="submit">Add Item</button>
-
-    </form>
+    <h1>Your campus.<br>Your community.<br>Your swap.</h1>
+    <p>Buy, sell, borrow or exchange items with students on your campus.</p>
+    <a class="btn primary" href="#items">Browse items</a>
+    <button class="btn" id="surprise">🎲 Surprise me</button>
 </section>
 
 <section id="items">
-    <h2>Explore Campus Items</h2>
-    <p>Discover items shared by your fellow students.</p>
-
-    <input
-            type="text"
-            id="searchInput"
-            onkeydown="if(event.key === 'Enter') searchItems()"
-            placeholder="Search for an item..."
-    >
-
-    <button onclick="searchItems()">Search</button>
-    <select id="categoryFilter" onchange="filterByCategory()">
-        <option value="">All Categories</option>
-        <option value="Electronics">Electronics</option>
-        <option value="Books">Books</option>
-        <option value="Stationery">Stationery</option>
-        <option value="Other">Other</option>
-    </select>
-    <div id="itemList"></div>
+    <h2>Explore the notice board</h2>
+    <div class="tools">
+        <input type="search" id="searchInput" placeholder="🔍 Search for an item..." aria-label="Search items">
+        <select id="categoryFilter" aria-label="Category">
+            <option value="">All categories</option>
+            <option>Electronics</option><option>Books</option><option>Stationery</option><option>Other</option>
+        </select>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div id="count" aria-live="polite"></div>
+    <div id="itemList"><p class="empty">⏳ Pinning up the latest items...</p></div>
 </section>
 
+<section id="add-item">
+    <h2>Share an item</h2>
+    <p>Fill this in and watch your flyer come to life.</p>
+    <div class="listing">
+        <form id="addItemForm">
+            <label>Item name <input id="name" placeholder="e.g. Scientific Calculator" required></label>
+            <label>Description <textarea id="description" rows="3" maxlength="250" required></textarea></label>
+            <label>Category
+                <select id="category" required>
+                    <option value="">Select category</option>
+                    <option>Electronics</option><option>Books</option><option>Stationery</option><option>Other</option>
+                </select>
+            </label>
+            <label>Condition
+                <select id="condition" required>
+                    <option value="">Select condition</option><option>New</option><option>Good</option><option>Used</option>
+                </select>
+            </label>
+            <label>Listing type
+                <select id="listingType" required>
+                    <option value="">What do you want to do?</option>
+                    <option value="SELL">Sell</option><option value="BUY">Buy</option>
+                    <option value="BORROW">Borrow</option><option value="EXCHANGE">Exchange</option>
+                </select>
+            </label>
+            <label>Price (₹) <input type="number" id="price" min="0" step="any" placeholder="0 if free" required></label>
+            <button class="btn primary" type="submit" id="addBtn">📌 Add item</button>
+        </form>
+        <div id="preview" aria-label="Preview of your listing"></div>
+    </div>
+</section>
+
+<dialog id="dialog">
+    <form method="dialog" id="requestForm">
+        <h3 id="dialogTitle"></h3>
+        <label>Your name <input id="requesterName" required pattern=".*\S.*"></label>
+        <label>Your email <input type="email" id="requesterEmail" required></label>
+        <button class="btn primary" value="send">Send request</button>
+        <button class="btn" type="button" onclick="dialog.close()">Cancel</button>
+    </form>
+</dialog>
+<div id="toast" role="status"></div>
+
 <script>
-    let message = "Welcome to CampusSwap!";
+    const $ = id => document.getElementById(id);
+    const icons = {Electronics:"🎧", Books:"📚", Stationery:"✏️", Other:"🎒"};
+    const types = {"":"✨ All", SELL:"💸 Sell", BUY:"🛒 Buy", BORROW:"🤝 Borrow", EXCHANGE:"🔄 Exchange", SAVED:"❤️ Saved"};
+    let allItems = [], searchResults = null, activeType = "", pending, searchTimer, searchNo = 0, toastTimer;
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem("saved")) || []; } catch {}
 
-    function showMessage() {
-        alert(message);
+    function el(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
     }
 
-
-async function loadItems() {
-    const response = await fetch("/api/items");
-    const items = await response.json();
-
-    const itemList = document.getElementById("itemList");
-
-    items.forEach(function(item) {
-        const itemCard = document.createElement("div");
-
-        itemCard.innerHTML = `
-            <h3>${item.name}</h3>
-            <p>${item.description}</p>
-            <p>Category: ${item.category}</p>
-            <p>Condition: ${item.condition}</p>
-            <p>Price: ₹${item.price}</p>
-        `;
-
-        itemList.appendChild(itemCard);
-    });
-}
-
-loadItems();
-
-async function searchItems() {
-    const name = document.getElementById("searchInput").value.trim();
-
-    const response = await fetch(`/api/items/search?name=${encodeURIComponent(name)}`);
-    const items = await response.json();
-
-    const itemList = document.getElementById("itemList");
-    itemList.innerHTML = "";
-
-    items.forEach(function(item) {
-        const itemCard = document.createElement("div");
-        itemCard.className = "item-card";
-
-        itemCard.innerHTML = `
-            <h3>${item.name}</h3>
-            <p>${item.description}</p>
-            <p>Category: ${item.category}</p>
-            <p>Condition: ${item.condition}</p>
-            <p>Price: ₹${item.price}</p>
-        `;
-
-        itemList.appendChild(itemCard);
-    });
-}
-
-async function filterByCategory() {
-    const category = document.getElementById("categoryFilter").value;
-
-    const itemList = document.getElementById("itemList");
-    itemList.innerHTML = "";
-
-    let url = "/api/items";
-
-    if (category !== "") {
-        url = `/api/items/category/${encodeURIComponent(category)}`;
+    function toast(message) {
+      $("toast").textContent = message;
+      $("toast").classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => $("toast").classList.remove("show"), 4000);
     }
 
-    const response = await fetch(url);
-    const items = await response.json();
+    function confetti() {
+      for (let i = 0; i < 30; i++) {
+        const c = el("span", ["🎉","✨","📚","💜"][i % 4], "confetti");
+        c.style.left = Math.random() * 100 + "vw";
+        c.style.animationDelay = Math.random() * .6 + "s";
+        document.body.appendChild(c);
+        setTimeout(() => c.remove(), 2800);
+      }
+    }
 
-    items.forEach(function(item) {
-    const itemCard = document.createElement("div");
-    itemCard.className = "item-card";
+    // textContent keeps user-typed text from running as HTML
+    function makeCard(item, isPreview) {
+      const type = (item.listingType || "").toUpperCase();
+      const card = el("article", undefined, "card " + type);
+      card.append(
+        el("div", icons[item.category] || "📦", "icon"),
+        el("h3", item.name),
+        el("span", types[type] || "Not specified", "tag"),
+        el("p", item.description),
+        el("p", `${item.category} | Condition: ${item.condition}`),
+        el("div", Number(item.price) === 0 ? "Free 🎁" : "₹" + item.price, "price")
+      );
+      if (isPreview) return card;
 
-    itemCard.innerHTML = `
-            <h3>${item.name}</h3>
-            <p>${item.description}</p>
-            <p>Category: ${item.category}</p>
-            <p>Condition: ${item.condition}</p>
-            <p>Price: ₹${item.price}</p>
-        `;
+      const heart = el("button", saved.includes(item.id) ? "♥" : "♡", "heart");
+      heart.setAttribute("aria-label", "Save " + item.name);
+      heart.setAttribute("aria-pressed", saved.includes(item.id));
+      heart.onclick = () => {
+        saved = saved.includes(item.id) ? saved.filter(id => id !== item.id) : [...saved, item.id];
+        try { localStorage.setItem("saved", JSON.stringify(saved)); } catch {}
+        render();
+      };
+      card.appendChild(heart);
 
-        itemList.appendChild(itemCard);
+      if (type === "BORROW" || type === "EXCHANGE") {
+        const button = el("button", type === "BORROW" ? "Request to borrow" : "Request exchange", "btn");
+        button.onclick = () => {
+          pending = {itemId: item.id, requestType: type};
+          $("dialogTitle").textContent = `${button.textContent}: ${item.name}`;
+          $("dialog").returnValue = "";
+          $("dialog").showModal();
+        };
+        card.appendChild(button);
+      }
+      return card;
+    }
+
+    function render() {
+      const category = $("categoryFilter").value.toLowerCase();
+      const items = (searchResults || allItems).filter(item =>
+        (!category || (item.category || "").toLowerCase() === category) &&
+        (!activeType || (activeType === "SAVED" ? saved.includes(item.id)
+          : (item.listingType || "").toUpperCase() === activeType)));
+      $("count").textContent = `${items.length} item${items.length === 1 ? "" : "s"} on the board`;
+      $("itemList").replaceChildren(...(items.length ? items.map(i => makeCard(i))
+        : [el("p", "🕵️ Nothing here yet. Try another filter or add the first one!", "empty")]));
+    }
+
+    async function loadItems() {
+      try {
+        const response = await fetch("/api/items");
+        if (!response.ok) throw new Error();
+        allItems = await response.json();
+        render();
+      } catch {
+        $("itemList").replaceChildren(el("p", "😕 Could not load items. Refresh the page to try again.", "empty"));
+      }
+    }
+
+    async function searchItems() {
+      const name = $("searchInput").value.trim();
+      const current = ++searchNo;
+      if (!name) { searchResults = null; render(); return; }
+      try {
+        const response = await fetch(`/api/items/search?name=${encodeURIComponent(name)}`);
+        if (!response.ok) throw new Error();
+        const items = await response.json();
+        if (current !== searchNo) return; // a newer search has started
+        searchResults = items;
+        render();
+      } catch {
+        toast("Could not search items.");
+      }
+    }
+
+    $("searchInput").addEventListener("input", () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(searchItems, 300);
     });
-}
-const form = document.getElementById("addItemForm");
+    $("categoryFilter").onchange = render;
 
-form.addEventListener("submit", async function(event) {
-    event.preventDefault();
+    for (const [value, label] of Object.entries(types)) {
+      const chip = el("button", label);
+      chip.setAttribute("aria-pressed", value === "");
+      chip.onclick = () => {
+        activeType = value;
+        if (!$("searchInput").value.trim()) searchResults = null;
+        for (const c of $("chips").children) c.setAttribute("aria-pressed", c === chip);
+        render();
+      };
+      $("chips").appendChild(chip);
+    }
 
-    const item = {
-        name: document.getElementById("name").value,
-        description: document.getElementById("description").value,
-        category: document.getElementById("category").value,
-        condition: document.getElementById("condition").value,
-        price: Number(document.getElementById("price").value)
+    $("surprise").onclick = () => {
+      if (!allItems.length) return toast("No items to pick from yet.");
+      const item = allItems[Math.floor(Math.random() * allItems.length)];
+      $("searchInput").value = "";
+      $("categoryFilter").value = "";
+      clearTimeout(searchTimer);
+      searchNo++;
+      $("chips").firstChild.click();
+      searchResults = [item];
+      render();
+      $("items").scrollIntoView();
+      confetti();
     };
 
-    const response = await fetch("/api/items", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(item)
+    function formItem() {
+      return {
+        name: $("name").value, description: $("description").value,
+        category: $("category").value, condition: $("condition").value,
+        price: Number($("price").value), listingType: $("listingType").value
+      };
+    }
+
+    function updatePreview() {
+      const item = formItem();
+      $("preview").replaceChildren(makeCard({
+        ...item,
+        name: item.name || "Your item name",
+        description: item.description || "Your description appears here.",
+        category: item.category || "Category",
+        condition: item.condition || "?",
+        price: $("price").value === "" ? "?" : item.price
+      }, true));
+    }
+    $("addItemForm").addEventListener("input", updatePreview);
+
+    $("addItemForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      $("addBtn").disabled = true;
+      try {
+        const response = await fetch("/api/items", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(formItem())
+        });
+        if (response.ok) {
+          $("addItemForm").reset();
+          updatePreview();
+          confetti();
+          toast("🎉 Item added to the board!");
+          loadItems();
+        } else {
+          toast("Could not add item. Please check your details.");
+        }
+      } catch {
+        toast("Something went wrong. Please try again.");
+      }
+      $("addBtn").disabled = false;
     });
 
-    if (response.ok) {
-        alert("Item added successfully!");
-        form.reset();
-        document.getElementById("itemList").innerHTML = "";
-        loadItems();
-    } else {
-        alert("Could not add item. Please check your details.");
-    }
-});
+    $("dialog").addEventListener("close", async () => {
+      if ($("dialog").returnValue !== "send") return;
+      const request = {
+        ...pending,
+        requesterName: $("requesterName").value.trim(),
+        requesterEmail: $("requesterEmail").value.trim()
+      };
+      try {
+        const response = await fetch("/api/requests", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify(request)
+        });
+        if (!response.ok) return toast("Request could not be submitted. Check your details.");
+        const result = await response.json();
+        confetti();
+        toast(`Request sent! Request ID: ${result.id}`);
+      } catch {
+        toast("Something went wrong. Please try again.");
+      }
+    });
 
+    // Effects
+    ["📚","🎧","✏️","🎒","⭐","💜","🧮","🎸","⚽","✨","🍕","🚲"].forEach((emoji, i) => {
+      const f = el("span", emoji, "float");
+      f.style.left = i * 8.3 + "vw";
+      f.style.fontSize = 24 + Math.random() * 26 + "px";
+      f.style.animationDuration = 10 + Math.random() * 12 + "s";
+      f.style.animationDelay = -Math.random() * 20 + "s";
+      document.body.appendChild(f);
+    });
 
+    document.addEventListener("pointerdown", e => {
+      for (let i = 0; i < 8; i++) {
+        const spark = el("span", ["✨","⭐","💖"][i % 3], "spark");
+        spark.style.left = e.clientX + "px";
+        spark.style.top = e.clientY + "px";
+        spark.style.setProperty("--x", Math.cos(i * Math.PI / 4) * 60 + "px");
+        spark.style.setProperty("--y", Math.sin(i * Math.PI / 4) * 60 + "px");
+        document.body.appendChild(spark);
+        setTimeout(() => spark.remove(), 700);
+      }
+    });
+
+    // Cards tilt in 3D towards the mouse
+    $("itemList").addEventListener("pointermove", e => {
+      const card = e.target.closest(".card");
+      if (!card || e.pointerType !== "mouse") return;
+      const box = card.getBoundingClientRect();
+      const x = (e.clientX - box.left) / box.width - .5;
+      const y = (e.clientY - box.top) / box.height - .5;
+      card.style.transform = `perspective(600px) rotateY(${x * 16}deg) rotateX(${-y * 16}deg) scale(1.04)`;
+    });
+    $("itemList").addEventListener("pointerout", e => {
+      const card = e.target.closest(".card");
+      if (card && !card.contains(e.relatedTarget)) card.style.transform = "";
+    });
+
+    updatePreview();
+    loadItems();
 </script>
-</body>
-
 </body>
 </html>

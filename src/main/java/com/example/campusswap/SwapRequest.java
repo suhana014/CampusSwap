@@ -3,15 +3,29 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Pattern;
 
 @Entity
 public class SwapRequest {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @NotNull(message = "Item ID is required")
     private Long itemId;
+
+    @NotBlank(message = "Requester name is required")
     private String requesterName;
+
+    @NotBlank(message = "Email is required")
+    @Email(message = "Enter a valid email")
     private String requesterEmail;
+
+    @NotBlank(message = "Request type is required")
+    @Pattern(regexp = "(?i)BUY|SELL|BORROW|EXCHANGE",
+            message = "Request type must be BUY, SELL, BORROW or EXCHANGE")
     private String requestType;
     private String status = "PENDING";
 
